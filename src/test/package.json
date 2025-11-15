@@ -1,0 +1,13 @@
+{
+  "name": "mock-imap-server",
+  "version": "1.0.0",
+  "description": "Mock IMAP server for testing",
+  "main": "mock-imap-server.ts",
+  "scripts": {
+    "start": "bun run mock-imap-server.ts"
+  },
+  "dependencies": {},
+  "devDependencies": {
+    "@types/node": "^20.0.0"
+  }
+}

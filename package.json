@@ -1,0 +1,28 @@
+{
+  "name": "imap-mcp-server",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "IMAP MCP Server - Enable AI assistants to interact with email via IMAP",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "latest",
+    "dotenv": "^16.3.0",
+    "imap": "^0.8.19",
+    "mailparser": "^3.6.0",
+    "nodemailer": "^6.9.0",
+    "zod": "^3.22.0"
+  },
+  "devDependencies": {
+    "@types/imap": "^0.8.3",
+    "@types/mailparser": "^3.4.6",
+    "@types/node": "^20.0.0",
+    "@types/nodemailer": "^6.4.0",
+    "typescript": "^5.2.0"
+  }
+}

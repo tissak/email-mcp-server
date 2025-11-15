@@ -1,0 +1,23 @@
+version: '3.8'
+
+services:
+  imap-server:
+    image: python:3.11-slim
+    container_name: imap-test-server
+    working_dir: /app
+    command: python /app/imap_server.py
+    ports:
+      - "143:143"   # IMAP
+    volumes:
+      - ./imap_server.py:/app/imap_server.py:ro
+      - ./mail_data:/app/mail_data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import socket; socket.create_connection(('localhost', 143), timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 3
+      start_period: 2s
+
+volumes:
+  mail_data:
