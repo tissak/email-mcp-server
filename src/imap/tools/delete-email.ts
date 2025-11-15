@@ -1,6 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js'
 import Imap from 'imap'
 import { ImapMcpError } from '../../types/index.js'
+import { ImapConnectionManager } from '../connection-manager.js'
 import { selectMailbox, deleteEmail as deleteEmailUtil } from '../utils/imap-utils.js'
 
 export interface DeleteEmailArgs {
@@ -33,58 +34,60 @@ export const deleteEmailTool: Tool = {
 }
 
 export async function handleDeleteEmail(
-  args: DeleteEmailArgs,
-  imap: Imap
-): Promise<any> {
-  try {
-    const uid = args.uid
-    const mailbox = args.mailbox || 'INBOX'
-    const permanent = args.permanent || false
+   args: DeleteEmailArgs,
+   imap: Imap,
+   connectionManager: ImapConnectionManager
+ ): Promise<any> {
+   try {
+     const uid = args.uid
+     const mailbox = args.mailbox || 'INBOX'
+     const permanent = args.permanent || false
 
-    if (!Number.isInteger(uid) || uid < 0) {
-      return {
-        content: [
-          {
-            type: 'text',
-            text: 'Error: UID must be a positive integer',
-          },
-        ],
-        isError: true,
-      }
-    }
+     if (!Number.isInteger(uid) || uid < 0) {
+       return {
+         content: [
+           {
+             type: 'text',
+             text: 'Error: UID must be a positive integer',
+           },
+         ],
+         isError: true,
+       }
+     }
 
-     // Select mailbox in READ-WRITE mode (false = writable)
-     // This is critical! Must be false to allow modifications
-     await selectMailbox(imap, mailbox, false)
+      // Select mailbox in READ-WRITE mode (false = writable)
+      // This is critical! Must be false to allow modifications
+      await selectMailbox(imap, mailbox, false)
 
-    // Delete the email
-    if (permanent) {
-      // Permanent deletion
-      await deleteEmailUtil(imap, uid, mailbox)
-      return {
-        content: [
-          {
-            type: 'text',
-            text: JSON.stringify(
-              {
-                uid,
-                mailbox,
-                permanent: true,
-                success: true,
-                message: `Email permanently deleted from ${mailbox}`,
-              },
-              null,
-              2
-            ),
-          },
-        ],
-      }
-    } else {
-      // Move to Trash instead
-      const { moveEmail: moveEmailUtil } = await import(
-        '../utils/imap-utils.js'
-      )
-      await moveEmailUtil(imap, uid, mailbox, 'Trash')
+     // Delete the email
+     if (permanent) {
+       // Permanent deletion
+       await deleteEmailUtil(imap, uid, mailbox)
+       return {
+         content: [
+           {
+             type: 'text',
+             text: JSON.stringify(
+               {
+                 uid,
+                 mailbox,
+                 permanent: true,
+                 success: true,
+                 message: `Email permanently deleted from ${mailbox}`,
+               },
+               null,
+               2
+             ),
+           },
+         ],
+       }
+     } else {
+       // Move to Trash instead
+       const { moveEmail: moveEmailUtil } = await import(
+         '../utils/imap-utils.js'
+       )
+       const delimiter = connectionManager.getDelimiter()
+       await moveEmailUtil(imap, uid, mailbox, 'Trash', delimiter)
       return {
         content: [
           {

@@ -73,12 +73,17 @@ export interface SearchCriteria {
 export interface Mailbox {
   name: string
   flags: string[]
-  delim: string
+  // delim may be undefined from some IMAP servers (e.g., Proton Bridge)
+  // When undefined, should be treated as '/' per RFC3501
+  delim: string | undefined
   children: number
   parent: number
   attribs: string[]
   messages?: number
   unread?: number
+  // Full path to the mailbox (e.g., "Folders/Social Media/LinkedIn")
+  // Enables proper validation of nested folder operations
+  fullPath: string
 }
 
 export interface SendEmailOptions {

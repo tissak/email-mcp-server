@@ -13,6 +13,7 @@ import { fetchEmailTool, handleFetchEmail, FetchEmailArgs } from './imap/tools/f
 import { markEmailTool, handleMarkEmail, MarkEmailArgs } from './imap/tools/mark-email.js'
 import { moveEmailTool, handleMoveEmail, MoveEmailArgs } from './imap/tools/move-email.js'
 import { deleteEmailTool, handleDeleteEmail, DeleteEmailArgs } from './imap/tools/delete-email.js'
+import { createFolderTool, handleCreateFolder, CreateFolderArgs } from './imap/tools/create-folder.js'
 import { sendEmailTool, handleSendEmail, SendEmailArgs } from './smtp/tools/send-email.js'
 import { createDraftTool, handleCreateDraft, CreateDraftArgs } from './smtp/tools/create-draft.js'
 import { replyToEmailTool, handleReplyToEmail, ReplyToEmailArgs } from './smtp/tools/reply-to-email.js'
@@ -55,6 +56,7 @@ export class ImapMcpServer {
         markEmailTool,
         moveEmailTool,
         deleteEmailTool,
+        createFolderTool,
       ]
 
       // Add SMTP tools if SMTP is configured
@@ -72,16 +74,17 @@ export class ImapMcpServer {
 
       try {
         // Determine if this is an IMAP or SMTP operation
-        const imapOperations = [
-          'list_mailboxes',
-          'search_emails',
-          'fetch_email',
-          'mark_email',
-          'move_email',
-          'delete_email',
-          'create_draft',
-        ]
-        const smtpOperations = ['send_email', 'reply_to_email']
+         const imapOperations = [
+           'list_mailboxes',
+           'search_emails',
+           'fetch_email',
+           'mark_email',
+           'move_email',
+           'delete_email',
+           'create_folder',
+           'create_draft',
+         ]
+         const smtpOperations = ['send_email', 'reply_to_email']
 
         // Handle IMAP operations
         if (imapOperations.includes(name)) {
@@ -92,21 +95,21 @@ export class ImapMcpServer {
 
           const imap = this.imapConnectionManager.getConnection()
 
-          // Check for read-only mode restrictions on IMAP write operations
-          if (this.imapConnectionManager.isReadOnly()) {
-            const writeOperations = ['mark_email', 'move_email', 'delete_email', 'create_draft']
-            if (writeOperations.includes(name)) {
-              return {
-                content: [
-                  {
-                    type: 'text',
-                    text: `Server is in read-only mode. The "${name}" operation is not permitted. Set IMAP_READ_ONLY=false to enable write operations.`,
-                  },
-                ],
-                isError: true,
-              }
-            }
-          }
+           // Check for read-only mode restrictions on IMAP write operations
+           if (this.imapConnectionManager.isReadOnly()) {
+             const writeOperations = ['mark_email', 'move_email', 'delete_email', 'create_folder', 'create_draft']
+             if (writeOperations.includes(name)) {
+               return {
+                 content: [
+                   {
+                     type: 'text',
+                     text: `Server is in read-only mode. The "${name}" operation is not permitted. Set IMAP_READ_ONLY=false to enable write operations.`,
+                   },
+                 ],
+                 isError: true,
+               }
+             }
+           }
 
           switch (name) {
             case 'list_mailboxes':
@@ -122,10 +125,13 @@ export class ImapMcpServer {
               return await handleMarkEmail(args as unknown as MarkEmailArgs, imap)
 
             case 'move_email':
-              return await handleMoveEmail(args as unknown as MoveEmailArgs, imap)
+              return await handleMoveEmail(args as unknown as MoveEmailArgs, imap, this.imapConnectionManager)
 
             case 'delete_email':
-              return await handleDeleteEmail(args as unknown as DeleteEmailArgs, imap)
+              return await handleDeleteEmail(args as unknown as DeleteEmailArgs, imap, this.imapConnectionManager)
+
+            case 'create_folder':
+              return await handleCreateFolder(args as unknown as CreateFolderArgs, imap, this.imapConnectionManager)
 
             case 'create_draft':
               return await handleCreateDraft(imap, this.smtpConnectionManager?.getSenderEmail() || '', args as unknown as CreateDraftArgs)
