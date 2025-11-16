@@ -201,18 +201,24 @@ export async function handleSearchEmails(
       const formattedDate = formatDateForImap(args.since)
       if (formattedDate) {
         criteria.push(`SINCE ${formattedDate}`)
+      } else {
+        logger.warn(`Invalid 'since' date format: ${args.since}. Expected YYYY-MM-DD format (e.g., "2024-01-15")`)
       }
     }
     if (args.before) {
       const formattedDate = formatDateForImap(args.before)
       if (formattedDate) {
         criteria.push(`BEFORE ${formattedDate}`)
+      } else {
+        logger.warn(`Invalid 'before' date format: ${args.before}. Expected YYYY-MM-DD format (e.g., "2024-12-31")`)
       }
     }
     if (args.on) {
       const formattedDate = formatDateForImap(args.on)
       if (formattedDate) {
         criteria.push(`ON ${formattedDate}`)
+      } else {
+        logger.warn(`Invalid 'on' date format: ${args.on}. Expected YYYY-MM-DD format (e.g., "2024-06-15")`)
       }
     }
 

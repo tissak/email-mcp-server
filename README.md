@@ -138,6 +138,27 @@ LOG_LEVEL=warn npm start
 LOG_LEVEL=error npm start
 ```
 
+### Date Format for Email Searches
+
+When using date parameters in email searches (`since`, `before`, `on`), always use the **YYYY-MM-DD** format:
+
+```bash
+# Search emails from January 15, 2024 onwards
+since: "2024-01-15"
+
+# Search emails before December 31, 2024
+before: "2024-12-31"
+
+# Search emails on June 15, 2024 only
+on: "2024-06-15"
+```
+
+**Important Notes:**
+- Dates are processed in UTC to avoid timezone issues
+- Invalid formats (like "01/15/2024" or "Jan 15, 2024") will be ignored
+- Date ranges are inclusive (e.g., `since: "2024-01-15"` includes January 15)
+```
+
 ## MCP Client Configuration
 
 ### Claude Desktop
@@ -261,6 +282,9 @@ Search emails by multiple criteria.
   "from": "sender@example.com", // Optional
   "subject": "meeting",         // Optional
   "unread": true,              // Optional
+  "since": "2024-01-15",       // Optional, format: YYYY-MM-DD
+  "before": "2024-12-31",      // Optional, format: YYYY-MM-DD
+  "on": "2024-06-15",          // Optional, format: YYYY-MM-DD
   "limit": 50                  // Optional, default: 50
 }
 ```
