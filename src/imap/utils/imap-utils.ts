@@ -2,6 +2,15 @@ import Imap from 'imap'
 import { ImapMcpError, ERROR_CODES, Mailbox } from '../../types/index.js'
 
 /**
+ * Sanitize user input for use in IMAP search criteria
+ * Escapes quotes and backslashes to prevent IMAP injection
+ */
+export function sanitizeImapString(input: string): string {
+  // Escape backslashes first, then quotes
+  return input.replace(/\\/g, '\\\\').replace(/"/g, '\\"')
+}
+
+/**
  * Quote a mailbox name if it contains special characters or spaces
  * IMAP RFC3501: mailbox names with special chars must be quoted or use atom syntax
  */

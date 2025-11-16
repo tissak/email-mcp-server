@@ -1,7 +1,7 @@
 import { Tool } from '@modelcontextprotocol/sdk/types.js'
 import Imap from 'imap'
 import { ImapMcpError } from '../../types/index.js'
-import { searchEmails as searchEmailsUtil, selectMailbox } from '../utils/imap-utils.js'
+import { searchEmails as searchEmailsUtil, selectMailbox, sanitizeImapString } from '../utils/imap-utils.js'
 import { parseEmail } from '../utils/email-parser.js'
 
 /**
@@ -158,14 +158,32 @@ export async function handleSearchEmails(
     const criteria: string[] = []
 
     // Sender/recipient criteria
-    if (args.from) criteria.push(`FROM "${args.from}"`)
-    if (args.to) criteria.push(`TO "${args.to}"`)
-    if (args.cc) criteria.push(`CC "${args.cc}"`)
-    if (args.bcc) criteria.push(`BCC "${args.bcc}"`)
+    if (args.from) {
+      const sanitized = sanitizeImapString(args.from)
+      criteria.push(`FROM "${sanitized}"`)
+    }
+    if (args.to) {
+      const sanitized = sanitizeImapString(args.to)
+      criteria.push(`TO "${sanitized}"`)
+    }
+    if (args.cc) {
+      const sanitized = sanitizeImapString(args.cc)
+      criteria.push(`CC "${sanitized}"`)
+    }
+    if (args.bcc) {
+      const sanitized = sanitizeImapString(args.bcc)
+      criteria.push(`BCC "${sanitized}"`)
+    }
 
     // Subject and body criteria
-    if (args.subject) criteria.push(`SUBJECT "${args.subject}"`)
-    if (args.body) criteria.push(`BODY "${args.body}"`)
+    if (args.subject) {
+      const sanitized = sanitizeImapString(args.subject)
+      criteria.push(`SUBJECT "${sanitized}"`)
+    }
+    if (args.body) {
+      const sanitized = sanitizeImapString(args.body)
+      criteria.push(`BODY "${sanitized}"`)
+    }
 
     // Status flags
     if (args.unread === true) criteria.push('UNSEEN')
