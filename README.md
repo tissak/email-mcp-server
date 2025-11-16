@@ -17,6 +17,7 @@ A Model Context Protocol (MCP) server that enables AI assistants to interact wit
 4. **mark_email** - Mark emails as read/unread or flagged/unflagged
 5. **move_email** - Move emails to different mailboxes/folders
 6. **delete_email** - Delete emails (move to Trash or permanently delete)
+7. **create_folder** - Create new email folders/mailboxes
 
 ### SMTP Tools (Send Emails)
 
@@ -32,30 +33,100 @@ A Model Context Protocol (MCP) server that enables AI assistants to interact wit
 - **Connection Management**: Automatic connection handling with basic error recovery
 - **Email Parsing**: Using mailparser for robust RFC 822 email parsing
 
-## Quick Start
+## Getting Started
 
 ### Prerequisites
 
 - Node.js 18+
-- Docker (for test IMAP server)
+- An email account with IMAP access enabled
 
-### Setup
+### MCP Client Configuration
 
-```bash
-# Clone and install dependencies
-npm install
+#### Claude Desktop
 
-# Configure environment
-cp .env.test .env
+Add this to your Claude Desktop configuration file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, or `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
 
-# Start test IMAP server
-docker-compose up -d
+```json
+{
+  "mcpServers": {
+    "email": {
+      "command": "node",
+      "args": ["/path/to/email-mcp-server/dist/index.js"],
+      "env": {
+        "IMAP_HOST": "imap.gmail.com",
+        "IMAP_PORT": "993",
+        "IMAP_USER": "your-email@gmail.com",
+        "IMAP_PASS": "your-app-password",
+        "IMAP_TLS": "true",
+        "IMAP_READ_ONLY": "false",
+        "SMTP_HOST": "smtp.gmail.com",
+        "SMTP_PORT": "587",
+        "SMTP_USER": "your-email@gmail.com",
+        "SMTP_PASS": "your-app-password",
+        "SMTP_SECURE": "false",
+        "SMTP_TLS": "true",
+        "SMTP_READ_ONLY": "false"
+      }
+    }
+  }
+}
+```
 
-# Build TypeScript
-npm run build
+**Note**: SMTP configuration is optional. If not provided, IMAP credentials will be used. To enable read-only mode (recommended for initial testing), set `"IMAP_READ_ONLY": "true"` and/or `"SMTP_READ_ONLY": "true"`.
 
-# Start the MCP server
-npm start
+**For Gmail Users:**
+1. Enable 2-Step Verification
+2. Generate an [App Password](https://myaccount.google.com/apppasswords)
+3. Use the app password in `IMAP_PASS` (not your regular password)
+
+**For Outlook/Microsoft 365:**
+- Use port 993 with TLS
+- Enable IMAP in your account settings
+
+#### OpenCode
+
+Add the Email MCP server to your OpenCode configuration file (`opencode.jsonc`):
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "email": {
+      "type": "local",
+      "command": ["node", "/path/to/email-mcp-server/dist/index.js"],
+      "enabled": true,
+      "environment": {
+        "IMAP_HOST": "imap.gmail.com",
+        "IMAP_PORT": "993",
+        "IMAP_USER": "your-email@gmail.com",
+        "IMAP_PASS": "your-app-password",
+        "IMAP_TLS": "true",
+        "IMAP_READ_ONLY": "false",
+        "SMTP_HOST": "smtp.gmail.com",
+        "SMTP_PORT": "587",
+        "SMTP_USER": "your-email@gmail.com",
+        "SMTP_PASS": "your-app-password",
+        "SMTP_SECURE": "false",
+        "SMTP_TLS": "true",
+        "SMTP_READ_ONLY": "false"
+      }
+    }
+  }
+}
+```
+
+**Note**: SMTP configuration is optional. To enable read-only mode (recommended for initial testing), set `"IMAP_READ_ONLY": "true"` and/or `"SMTP_READ_ONLY": "true"`.
+
+Then use the IMAP tools in your prompts by referencing the MCP server:
+
+```
+Search for unread emails from John. use the imap tool
+```
+
+Or add to your `AGENTS.md` file to automatically use the IMAP tools:
+
+```markdown
+When you need to work with emails, use the `imap` tools.
 ```
 
 ### Configuration
@@ -68,7 +139,7 @@ Set these environment variables:
 IMAP_HOST=imap.gmail.com       # IMAP server hostname
 IMAP_PORT=993                  # IMAP port (993 for implicit TLS, 143/1143 for STARTTLS)
 IMAP_USER=your-email@gmail.com # Email address
-IMAP_PASS=your-password        # Password or app-specific password
+IMAP_PASS=YOUR_PASSWORD_HERE   # Password or app-specific password
 IMAP_TLS=true                  # Use TLS (true/false)
 IMAP_STARTTLS=false            # Enable STARTTLS (true for ports 143/1143, false for port 993)
 IMAP_READ_ONLY=false           # Read-only mode for IMAP (prevents mark/move/delete)
@@ -193,94 +264,168 @@ on: "2024-06-15"
 - Date ranges are inclusive (e.g., `since: "2024-01-15"` includes January 15)
 ```
 
-## MCP Client Configuration
+## Development Quick Start
 
-### Claude Desktop
+### Prerequisites
 
-Add this to your Claude Desktop configuration file (`~/Library/Application Support/Claude/claude_desktop_config.json` on macOS, or `%APPDATA%\Claude\claude_desktop_config.json` on Windows):
+- Node.js 18+
+- Docker (for test IMAP server)
 
+### Setup
+
+```bash
+# Clone and install dependencies
+npm install
+
+# Configure environment
+cp .env.test .env
+
+# Start test IMAP server
+docker-compose up -d
+
+# Build TypeScript
+npm run build
+
+# Start the MCP server
+npm start
+```
+
+### Configuration
+
+#### IMAP Configuration (Required)
+
+Set these environment variables:
+
+```bash
+IMAP_HOST=imap.gmail.com       # IMAP server hostname
+IMAP_PORT=993                  # IMAP port (993 for implicit TLS, 143/1143 for STARTTLS)
+IMAP_USER=your-email@gmail.com # Email address
+IMAP_PASS=YOUR_PASSWORD_HERE   # Password or app-specific password
+IMAP_TLS=true                  # Use TLS (true/false)
+IMAP_STARTTLS=false            # Enable STARTTLS (true for ports 143/1143, false for port 993)
+IMAP_READ_ONLY=false           # Read-only mode for IMAP (prevents mark/move/delete)
+```
+
+**Port & Security Combinations:**
+| Port | IMAP_TLS | IMAP_STARTTLS | Type | Example |
+|------|----------|---------------|------|---------|
+| 993 | `true` | `false` | Implicit TLS | Gmail, Outlook, most providers |
+| 143 | `true` | `true` | STARTTLS | Some corporate servers |
+| 1143 | `true` | `true` | STARTTLS | **Proton Bridge** |
+
+#### SMTP Configuration (Optional)
+
+For sending emails, set these environment variables (if not set, IMAP credentials are used as fallback):
+
+```bash
+SMTP_HOST=smtp.gmail.com       # SMTP server hostname
+SMTP_PORT=587                  # SMTP port (587 for STARTTLS, 465 for SSL)
+SMTP_USER=your-email@gmail.com # Email address
+SMTP_PASS=your-password        # Password or app-specific password
+SMTP_SECURE=false              # Use SSL from start (true for 465, false for 587/STARTTLS)
+SMTP_TLS=true                  # Use STARTTLS (true for 587, false for 465)
+SMTP_READ_ONLY=false           # Read-only mode for SMTP (prevents sending)
+```
+
+**Port & Security Combinations:**
+| Port | SMTP_SECURE | SMTP_TLS | Type | Example |
+|------|-------------|----------|------|---------|
+| 465 | `true` | `false` | Implicit SSL | Gmail alt, some custom servers |
+| 587 | `false` | `true` | STARTTLS | Gmail, Outlook, Proton Bridge |
+| 25 | `false` | `true` | STARTTLS | Some internal servers |
+| 1025 | `false` | `true` | STARTTLS | **Proton Bridge** |
+
+**Note**: If SMTP variables are not set, the server will use IMAP credentials. For Gmail, both IMAP and SMTP typically share the same credentials.
+
+**For Proton Bridge**: Use `SMTP_SECURE=false`, `SMTP_TLS=true`, `SMTP_PORT=1025`. See [PROTON_BRIDGE_SETUP.md](./PROTON_BRIDGE_SETUP.md) for complete guide.
+
+**Read-Only Mode**: Set `IMAP_READ_ONLY=true` and/or `SMTP_READ_ONLY=true` to disable write operations. This is useful for safe exploration and testing. You can have IMAP read-only while SMTP is enabled, or vice versa.
+
+#### Logging Configuration
+
+Control log verbosity with the LOG_LEVEL environment variable:
+
+```bash
+LOG_LEVEL=info  # debug, info, warn, error (default: info)
+```
+
+**Log Levels:**
+- `debug` - Show all logs including detailed debugging information
+- `info` - Show general information, warnings, and errors (default)
+- `warn` - Show only warnings and errors
+- `error` - Show only errors
+
+**Examples:**
+```bash
+# See all debug information
+LOG_LEVEL=debug npm start
+
+# Default logging (info, warn, error)
+LOG_LEVEL=info npm start
+
+# Only see warnings and errors
+LOG_LEVEL=warn npm start
+
+# Only see errors
+LOG_LEVEL=error npm start
+```
+
+#### Rate Limiting
+
+The server implements rate limiting to prevent abuse and protect against provider lockouts.
+
+**Configuration:**
+```bash
+RATE_LIMIT_MAX=100           # Maximum requests per window (default: 100)
+RATE_LIMIT_WINDOW_MS=60000   # Time window in milliseconds (default: 60000 = 1 minute)
+```
+
+**Defaults:**
+- 100 requests per minute (average ~1.67 per second)
+- Suitable for normal email operations
+- Prevents Gmail/Outlook rate limit violations
+
+**Adjusting Limits:**
+- For personal use: Default is fine
+- For high-volume automation: Increase to 200-500
+- For shared/multi-user: Consider per-user limits (future enhancement)
+
+**Rate Limit Error:**
+When the rate limit is exceeded, the server returns:
 ```json
 {
-  "mcpServers": {
-    "email": {
-      "command": "node",
-      "args": ["/path/to/email-mcp-server/dist/index.js"],
-      "env": {
-        "IMAP_HOST": "imap.gmail.com",
-        "IMAP_PORT": "993",
-        "IMAP_USER": "your-email@gmail.com",
-        "IMAP_PASS": "your-app-password",
-        "IMAP_TLS": "true",
-        "IMAP_READ_ONLY": "false",
-        "SMTP_HOST": "smtp.gmail.com",
-        "SMTP_PORT": "587",
-        "SMTP_USER": "your-email@gmail.com",
-        "SMTP_PASS": "your-app-password",
-        "SMTP_SECURE": "false",
-        "SMTP_TLS": "true",
-        "SMTP_READ_ONLY": "false"
-      }
+  "content": [
+    {
+      "type": "text",
+      "text": "Rate limit exceeded. You have made 105 requests in the last minute. Maximum allowed: 100. Please wait a moment and try again."
     }
-  }
+  ],
+  "isError": true
 }
 ```
 
-**Note**: SMTP configuration is optional. If not provided, IMAP credentials will be used. To enable read-only mode (recommended for initial testing), set `"IMAP_READ_ONLY": "true"` and/or `"SMTP_READ_ONLY": "true"`.
+### Date Format for Email Searches
 
-**For Gmail Users:**
-1. Enable 2-Step Verification
-2. Generate an [App Password](https://myaccount.google.com/apppasswords)
-3. Use the app password in `IMAP_PASS` (not your regular password)
+When using date parameters in email searches (`since`, `before`, `on`), always use the **YYYY-MM-DD** format:
 
-**For Outlook/Microsoft 365:**
-- Use port 993 with TLS
-- Enable IMAP in your account settings
+```bash
+# Search emails from January 15, 2024 onwards
+since: "2024-01-15"
 
-### OpenCode
+# Search emails before December 31, 2024
+before: "2024-12-31"
 
-Add the Email MCP server to your OpenCode configuration file (`opencode.jsonc`):
-
-```jsonc
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "email": {
-      "type": "local",
-      "command": ["node", "/path/to/email-mcp-server/dist/index.js"],
-      "enabled": true,
-      "environment": {
-        "IMAP_HOST": "imap.gmail.com",
-        "IMAP_PORT": "993",
-        "IMAP_USER": "your-email@gmail.com",
-        "IMAP_PASS": "your-app-password",
-        "IMAP_TLS": "true",
-        "IMAP_READ_ONLY": "false",
-        "SMTP_HOST": "smtp.gmail.com",
-        "SMTP_PORT": "587",
-        "SMTP_USER": "your-email@gmail.com",
-        "SMTP_PASS": "your-app-password",
-        "SMTP_SECURE": "false",
-        "SMTP_TLS": "true",
-        "SMTP_READ_ONLY": "false"
-      }
-    }
-  }
-}
+# Search emails on June 15, 2024 only
+on: "2024-06-15"
 ```
 
-**Note**: SMTP configuration is optional. To enable read-only mode (recommended for initial testing), set `"IMAP_READ_ONLY": "true"` and/or `"SMTP_READ_ONLY": "true"`.
-
-Then use the IMAP tools in your prompts by referencing the MCP server:
-
-```
-Search for unread emails from John. use the imap tool
+**Important Notes:**
+- Dates are processed in UTC to avoid timezone issues
+- Invalid formats (like "01/15/2024" or "Jan 15, 2024") will be ignored
+- Date ranges are inclusive (e.g., `since: "2024-01-15"` includes January 15)
 ```
 
-Or add to your `AGENTS.md` file to automatically use the IMAP tools:
 
-```markdown
-When you need to work with emails, use the `imap` tools.
-```
 
 ## Tool Documentation
 
@@ -450,6 +595,35 @@ Delete an email (move to Trash by default, or permanently delete).
 ```
 
 **Note**: When `permanent=false` (default), the email is moved to Trash. When `permanent=true`, the email is immediately and permanently deleted.
+
+### create_folder
+
+Create a new email folder/mailbox on the IMAP server.
+
+**Input**:
+```json
+{
+  "name": "Projects",              // Required: name of the folder to create
+  "parent": "Folders"              // Optional: parent folder (defaults to "Folders")
+}
+```
+
+**Output**:
+```json
+{
+  "success": true,
+  "name": "Projects",
+  "parent": "Folders",
+  "fullPath": "Folders/Projects",
+  "message": "Subfolder \"Projects\" created under \"Folders\""
+}
+```
+
+**Notes**:
+- Folders are created under the "Folders" root by default
+- You can create subfolders by specifying a parent folder
+- Folder names must be unique within their parent
+- The full path will be returned in the response
 
 ### send_email
 

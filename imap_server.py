@@ -27,10 +27,10 @@ class SimpleIMAPHandler:
         self.mail_dir = Path('/app/mail_data')
         self.mail_dir.mkdir(exist_ok=True)
         
-        # Test users
+        # Test users - load from environment variables
         self.users = {
-            'test@test.local': 'testpass',
-            'testuser@example.com': 'password123'
+            os.getenv('IMAP_TEST_USER_1', 'test@test.local'): os.getenv('IMAP_TEST_PASS_1', 'testpass'),
+            os.getenv('IMAP_TEST_USER_2', 'testuser@example.com'): os.getenv('IMAP_TEST_PASS_2', 'password123')
         }
     
     async def handle_client(self):
@@ -394,8 +394,8 @@ async def main():
     addr = server.sockets[0].getsockname()
     print(f'IMAP server listening on {addr[0]}:{addr[1]}')
     print(f'Test credentials:')
-    print(f'  test@test.local / testpass')
-    print(f'  testuser@example.com / password123')
+    print(f'  {os.getenv("IMAP_TEST_USER_1", "test@test.local")} / {os.getenv("IMAP_TEST_PASS_1", "testpass")}')
+    print(f'  {os.getenv("IMAP_TEST_USER_2", "testuser@example.com")} / {os.getenv("IMAP_TEST_PASS_2", "password123")}')
     
     async with server:
         await server.serve_forever()
