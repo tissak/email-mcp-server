@@ -138,6 +138,40 @@ LOG_LEVEL=warn npm start
 LOG_LEVEL=error npm start
 ```
 
+#### Rate Limiting
+
+The server implements rate limiting to prevent abuse and protect against provider lockouts.
+
+**Configuration:**
+```bash
+RATE_LIMIT_MAX=100           # Maximum requests per window (default: 100)
+RATE_LIMIT_WINDOW_MS=60000   # Time window in milliseconds (default: 60000 = 1 minute)
+```
+
+**Defaults:**
+- 100 requests per minute (average ~1.67 per second)
+- Suitable for normal email operations
+- Prevents Gmail/Outlook rate limit violations
+
+**Adjusting Limits:**
+- For personal use: Default is fine
+- For high-volume automation: Increase to 200-500
+- For shared/multi-user: Consider per-user limits (future enhancement)
+
+**Rate Limit Error:**
+When the rate limit is exceeded, the server returns:
+```json
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Rate limit exceeded. You have made 105 requests in the last minute. Maximum allowed: 100. Please wait a moment and try again."
+    }
+  ],
+  "isError": true
+}
+```
+
 ### Date Format for Email Searches
 
 When using date parameters in email searches (`since`, `before`, `on`), always use the **YYYY-MM-DD** format:

@@ -6,7 +6,8 @@ import {
 } from '@modelcontextprotocol/sdk/types.js'
 import { ImapConnectionManager } from './imap/connection-manager.js'
 import { SmtpConnectionManager } from './smtp/connection-manager.js'
-import { loadConfig, loadSmtpConfig } from './config.js'
+import { loadConfig, loadSmtpConfig, loadServerConfig } from './config.js'
+import { RateLimiter } from './rate-limiter.js'
 import { listMailboxesTool, handleListMailboxes } from './imap/tools/list-mailboxes.js'
 import { searchEmailsTool, handleSearchEmails, SearchEmailsArgs } from './imap/tools/search-emails.js'
 import { fetchEmailTool, handleFetchEmail, FetchEmailArgs } from './imap/tools/fetch-email.js'
@@ -24,6 +25,7 @@ export class ImapMcpServer {
   private server: Server
   private imapConnectionManager: ImapConnectionManager
   private smtpConnectionManager: SmtpConnectionManager | null
+  private rateLimiter: RateLimiter
 
   constructor() {
     this.server = new Server(
@@ -43,6 +45,12 @@ export class ImapMcpServer {
 
     const smtpConfig = loadSmtpConfig()
     this.smtpConnectionManager = smtpConfig ? new SmtpConnectionManager(smtpConfig) : null
+
+    const serverConfig = loadServerConfig()
+    this.rateLimiter = new RateLimiter(
+      serverConfig.rateLimitMax,
+      serverConfig.rateLimitWindowMs
+    )
 
     this.setupTools()
     this.setupRequestHandlers()
@@ -72,6 +80,22 @@ export class ImapMcpServer {
   private setupRequestHandlers(): void {
     this.server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const { name, arguments: args } = request.params
+
+      // CHECK RATE LIMIT FIRST
+      if (!this.rateLimiter.check()) {
+        const stats = this.rateLimiter.getStats()
+        logger.warn(`Rate limit exceeded for tool: ${name}`, stats)
+        
+        return {
+          content: [
+            {
+              type: 'text',
+              text: `Rate limit exceeded. You have made ${stats.used} requests in the last minute. Maximum allowed: ${stats.limit}. Please wait a moment and try again.`,
+            },
+          ],
+          isError: true,
+        }
+      }
 
       try {
         // Determine if this is an IMAP or SMTP operation

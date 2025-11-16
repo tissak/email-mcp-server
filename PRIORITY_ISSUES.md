@@ -482,13 +482,13 @@ Expected behavior:
 - After 60 seconds, requests succeed again
 
 #### Acceptance Criteria
-- [ ] `RateLimiter` class created in `src/rate-limiter.ts`
-- [ ] Rate limiting integrated into `CallToolRequestSchema` handler
-- [ ] Configuration via environment variables
-- [ ] Clear error message when rate limited
-- [ ] Unit tests for `RateLimiter` class
-- [ ] Documentation in README
-- [ ] Manual testing with rapid requests
+- [x] `RateLimiter` class created in `src/rate-limiter.ts`
+- [x] Rate limiting integrated into `CallToolRequestSchema` handler
+- [x] Configuration via environment variables
+- [x] Clear error message when rate limited
+- [x] Unit tests for `RateLimiter` class
+- [x] Documentation in README
+- [x] Manual testing with rapid requests
 
 ---
 
@@ -723,11 +723,11 @@ if (process.env.SENTRY_DSN) {
   - [x] Update package.json
   - [x] Test fresh install
   
-- [ ] **Issue #4:** Add rate limiting (2-3 hours)
-  - [ ] Create RateLimiter class
-  - [ ] Integrate into server
-  - [ ] Document configuration
-  - [ ] Test rate limit behavior
+- [x] **Issue #4:** Add rate limiting (2-3 hours)
+  - [x] Create RateLimiter class
+  - [x] Integrate into server
+  - [x] Document configuration
+  - [x] Test rate limit behavior
 
 ### Recommended (Post-Launch)
 - [ ] **Issue #5:** Add unit tests (4-6 hours)
@@ -752,7 +752,7 @@ After completing fixes, verify:
 
 - [x] Build succeeds: `npm run build`
 - [x] Type check passes: `npm run type-check`
-- [ ] Rate limiter blocks after limit
+- [x] Rate limiter blocks after limit
 - [x] Logger respects LOG_LEVEL
 - [x] Sanitization prevents injection
 - [ ] Dependencies are pinned

@@ -1,6 +1,11 @@
 import { ImapConfig, SmtpConfig } from './types/index.js'
 import 'dotenv/config.js'
 
+export interface ServerConfig {
+  rateLimitMax: number
+  rateLimitWindowMs: number
+}
+
 export function loadConfig(): ImapConfig {
   const config: ImapConfig = {
     host: process.env.IMAP_HOST || '',
@@ -20,6 +25,13 @@ export function loadConfig(): ImapConfig {
   }
 
   return config
+}
+
+export function loadServerConfig(): ServerConfig {
+  return {
+    rateLimitMax: parseInt(process.env.RATE_LIMIT_MAX || '100', 10),
+    rateLimitWindowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS || '60000', 10),
+  }
 }
 
 export function loadSmtpConfig(): SmtpConfig | null {
