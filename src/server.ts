@@ -18,6 +18,7 @@ import { sendEmailTool, handleSendEmail, SendEmailArgs } from './smtp/tools/send
 import { createDraftTool, handleCreateDraft, CreateDraftArgs } from './smtp/tools/create-draft.js'
 import { replyToEmailTool, handleReplyToEmail, ReplyToEmailArgs } from './smtp/tools/reply-to-email.js'
 import { ImapMcpError, SmtpMcpError } from './types/index.js'
+import { logger } from './logger.js'
 
 export class ImapMcpServer {
   private server: Server
@@ -227,7 +228,7 @@ export class ImapMcpServer {
 
     // Graceful shutdown
     process.on('SIGINT', async () => {
-      console.error('Shutting down server...')
+      logger.info('Shutting down server...')
       await this.imapConnectionManager.disconnect()
       if (this.smtpConnectionManager) {
         await this.smtpConnectionManager.disconnect()
@@ -235,6 +236,6 @@ export class ImapMcpServer {
       process.exit(0)
     })
 
-    console.error('IMAP MCP Server running on stdio')
+    logger.info('IMAP MCP Server running on stdio')
   }
 }

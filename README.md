@@ -109,6 +109,35 @@ SMTP_READ_ONLY=false           # Read-only mode for SMTP (prevents sending)
 
 **Read-Only Mode**: Set `IMAP_READ_ONLY=true` and/or `SMTP_READ_ONLY=true` to disable write operations. This is useful for safe exploration and testing. You can have IMAP read-only while SMTP is enabled, or vice versa.
 
+#### Logging Configuration
+
+Control log verbosity with the LOG_LEVEL environment variable:
+
+```bash
+LOG_LEVEL=info  # debug, info, warn, error (default: info)
+```
+
+**Log Levels:**
+- `debug` - Show all logs including detailed debugging information
+- `info` - Show general information, warnings, and errors (default)
+- `warn` - Show only warnings and errors
+- `error` - Show only errors
+
+**Examples:**
+```bash
+# See all debug information
+LOG_LEVEL=debug npm start
+
+# Default logging (info, warn, error)
+LOG_LEVEL=info npm start
+
+# Only see warnings and errors
+LOG_LEVEL=warn npm start
+
+# Only see errors
+LOG_LEVEL=error npm start
+```
+
 ## MCP Client Configuration
 
 ### Claude Desktop

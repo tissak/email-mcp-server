@@ -3,6 +3,7 @@ import Imap from 'imap'
 import { ImapMcpError } from '../../types/index.js'
 import { ImapConnectionManager } from '../connection-manager.js'
 import { createMailbox } from '../utils/imap-utils.js'
+import { logger } from '../../logger.js'
 
 export interface CreateFolderArgs {
   name: string
@@ -44,7 +45,7 @@ export async function handleCreateFolder(
       parent = 'Folders'
     }
 
-    console.error(`[create_folder] Starting folder creation: name="${name}", parent="${parent}"`)
+    logger.debug(`Starting folder creation: name="${name}", parent="${parent}"`)
 
     if (!name || name === '') {
       return {
@@ -60,17 +61,17 @@ export async function handleCreateFolder(
 
     // Get the cached delimiter
     const delimiter = connectionManager.getDelimiter()
-    console.error(`[create_folder] Server delimiter: "${delimiter}"`)
+    logger.debug(`Server delimiter: "${delimiter}"`)
 
     // Construct the full mailbox path
     // Now always includes parent (defaults to "Folders" if not specified)
     const mailboxPath = `${parent}${delimiter}${name}`
 
-    console.error(`[create_folder] Full mailbox path: "${mailboxPath}"`)
+    logger.debug(`Full mailbox path: "${mailboxPath}"`)
 
     // Create the folder
     await createMailbox(imap, mailboxPath, delimiter)
-    console.error(`[create_folder] Successfully created folder: "${mailboxPath}"`)
+    logger.debug(`Successfully created folder: "${mailboxPath}"`)
 
     return {
       content: [

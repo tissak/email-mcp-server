@@ -3,6 +3,7 @@ import Imap from 'imap'
 import { ImapMcpError } from '../../types/index.js'
 import { ImapConnectionManager } from '../connection-manager.js'
 import { selectMailbox, moveEmail as moveEmailUtil, mailboxExists } from '../utils/imap-utils.js'
+import { logger } from '../../logger.js'
 
 export interface MoveEmailArgs {
   uid: number
@@ -43,8 +44,8 @@ export async function handleMoveEmail(
       const fromMailbox = args.fromMailbox || 'INBOX'
       const toMailbox = args.toMailbox
   
-      console.error(`[move_email] Starting move: uid=${uid}, from="${fromMailbox}", to="${toMailbox}"`)
-  
+logger.debug(`Starting move: uid=${uid}, from="${fromMailbox}", to="${toMailbox}"`)
+      
       if (!Number.isInteger(uid) || uid < 0) {
         return {
           content: [
@@ -56,7 +57,7 @@ export async function handleMoveEmail(
           isError: true,
         }
       }
-  
+      
       if (!toMailbox || toMailbox.trim() === '') {
         return {
           content: [
@@ -68,7 +69,7 @@ export async function handleMoveEmail(
           isError: true,
         }
       }
-  
+      
       if (fromMailbox === toMailbox) {
         return {
           content: [
@@ -83,13 +84,13 @@ export async function handleMoveEmail(
 
       // Get the cached delimiter from the connection manager
       const delimiter = connectionManager.getDelimiter()
-      console.error(`[move_email] Server delimiter: "${delimiter}"`)
-  
+      logger.debug(`Server delimiter: "${delimiter}"`)
+      
       // Validate that target mailbox exists
-      console.error(`[move_email] Checking if target mailbox "${toMailbox}" exists...`)
+      logger.debug(`Checking if target mailbox "${toMailbox}" exists...`)
       const targetExists = await mailboxExists(imap, toMailbox)
       if (!targetExists) {
-        console.error(`[move_email] Target mailbox "${toMailbox}" does not exist!`)
+        logger.error(`Target mailbox "${toMailbox}" does not exist!`)
         return {
           content: [
             {
@@ -100,17 +101,17 @@ export async function handleMoveEmail(
           isError: true,
         }
       }
-      console.error(`[move_email] Target mailbox "${toMailbox}" exists`)
-  
+      logger.debug(`Target mailbox "${toMailbox}" exists`)
+      
       // Select source mailbox in READ-WRITE mode (false = writable)
       // This is critical! Must be false to allow modifications
-      console.error(`[move_email] Selecting source mailbox "${fromMailbox}" in READ-WRITE mode`)
+      logger.debug(`Selecting source mailbox "${fromMailbox}" in READ-WRITE mode`)
       await selectMailbox(imap, fromMailbox, false)
-  
+      
       // Move the email
-      console.error(`[move_email] Executing move operation...`)
+      logger.debug(`Executing move operation...`)
       await moveEmailUtil(imap, uid, fromMailbox, toMailbox, delimiter)
-      console.error(`[move_email] Move successful`)
+      logger.debug(`Move successful`)
 
     return {
       content: [

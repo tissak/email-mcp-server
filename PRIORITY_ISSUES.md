@@ -216,11 +216,11 @@ LOG_LEVEL=info npm start    # Should see info, warn, error (default)
 ```
 
 #### Acceptance Criteria
-- [ ] Logger class created in `src/logger.ts`
-- [ ] All `console.error` calls replaced with logger
-- [ ] `LOG_LEVEL` environment variable documented
-- [ ] Tested with different log levels
-- [ ] Default to INFO in production
+- [x] Logger class created in `src/logger.ts`
+- [x] All `console.error` calls replaced with logger
+- [x] `LOG_LEVEL` environment variable documented
+- [x] Tested with different log levels
+- [x] Default to INFO in production
 
 ---
 
@@ -714,10 +714,10 @@ if (process.env.SENTRY_DSN) {
   - [x] Test with malicious inputs
 
 ### High Priority (First Week)
-- [ ] **Issue #2:** Replace console logging (1-2 hours)
-  - [ ] Create logger utility
-  - [ ] Replace all console.error calls
-  - [ ] Test log levels
+- [x] **Issue #2:** Replace console logging (1-2 hours)
+  - [x] Create logger utility
+  - [x] Replace all console.error calls
+  - [x] Test log levels
   
 - [ ] **Issue #3:** Pin dependency versions (15 min)
   - [ ] Update package.json
@@ -753,7 +753,7 @@ After completing fixes, verify:
 - [x] Build succeeds: `npm run build`
 - [x] Type check passes: `npm run type-check`
 - [ ] Rate limiter blocks after limit
-- [ ] Logger respects LOG_LEVEL
+- [x] Logger respects LOG_LEVEL
 - [x] Sanitization prevents injection
 - [ ] Dependencies are pinned
 - [ ] Documentation updated

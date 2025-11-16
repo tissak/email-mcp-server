@@ -3,6 +3,7 @@ import Imap from 'imap'
 import { ImapMcpError } from '../../types/index.js'
 import { searchEmails as searchEmailsUtil, selectMailbox, sanitizeImapString } from '../utils/imap-utils.js'
 import { parseEmail } from '../utils/email-parser.js'
+import { logger } from '../../logger.js'
 
 /**
  * Parse and validate a date string in YYYY-MM-DD format
@@ -240,7 +241,7 @@ export async function handleSearchEmails(
         })
       } catch (err) {
         // Skip emails that fail to parse
-        console.error(`Failed to parse email ${uid}:`, err)
+        logger.error(`Failed to parse email ${uid}`, err)
       }
     }
 
