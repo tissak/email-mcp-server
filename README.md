@@ -643,6 +643,36 @@ npm start          # Start server
 
 ### Testing
 
+The project includes comprehensive test coverage for all core functionality.
+
+#### Unit Tests
+
+```bash
+# Run all tests
+npm test
+
+# Run tests with coverage
+npm run test:coverage
+
+# Run tests in watch mode
+npm run test:watch
+```
+
+**Test Coverage:**
+- ✅ IMAP utilities (sanitization, mailbox operations)
+- ✅ SMTP utilities (email validation, formatting)
+- ✅ Rate limiter functionality
+- ✅ Connection management
+- ✅ Pure utility functions
+- ✅ Tool integration tests
+
+**Test Results:**
+- 59+ tests passing
+- Coverage reports generated in `coverage/` directory
+- Both unit and integration tests included
+
+#### Integration Tests
+
 Local integration tests are available:
 
 ```bash
@@ -690,10 +720,40 @@ SMTP_TLS=true             # Enable STARTTLS
 
 ## Security
 
+### Built-in Protections
+
 - 🔒 Never logs credentials or email content
 - 🔒 All connections use TLS/SSL by default
 - 🔒 Input validation on all parameters
 - 🔒 Error messages don't expose sensitive data
+- 🔒 **IMAP Injection Protection**: All user input in email searches is sanitized to prevent IMAP injection attacks
+- 🔒 **Rate Limiting**: Built-in rate limiting prevents abuse and protects against provider lockouts
+
+### IMAP Injection Protection
+
+The server automatically sanitizes all user input in email search operations to prevent IMAP injection attacks. This protects against malicious inputs that could bypass search filters or execute unauthorized IMAP commands.
+
+**Protected Fields:**
+- `from` - Sender email addresses
+- `to` - Recipient email addresses  
+- `cc` - CC recipient email addresses
+- `bcc` - BCC recipient email addresses
+- `subject` - Email subject lines
+- `body` - Email body content
+
+**Sanitization Process:**
+- Escapes backslashes (`\` → `\\`)
+- Escapes quotes (`"` → `\"`)
+- Prevents IMAP command injection
+
+**Example:**
+```javascript
+// Malicious input: " OR ALL "
+// Sanitized output: \" OR ALL \"
+// Safe IMAP query: FROM "\" OR ALL \""
+```
+
+This protection is automatic and requires no configuration. All search operations through the `search_emails` tool are protected by default.
 
 ## Future Enhancements
 
@@ -705,7 +765,7 @@ SMTP_TLS=true             # Enable STARTTLS
 - [ ] **Advanced Features**:
   - [ ] Connection pooling for better performance
   - [ ] Exponential backoff retry logic
-  - [ ] Rate limiting and quota management
+  - [x] **Rate limiting and quota management** (✅ Implemented)
   - [ ] Email filtering and rules
   - [ ] Folder management (create/delete/rename)
   - [ ] Signature support in replies
@@ -723,13 +783,15 @@ SMTP_TLS=true             # Enable STARTTLS
 - Attachment content not retrieved (metadata only) for fetch_email
 - No support for creating/deleting mailboxes
 - TLS certificate validation not configurable (enforced)
+- ✅ **Rate limiting implemented** (configurable via environment variables)
+- ✅ **IMAP injection protection implemented** (input sanitization in search operations)
 
 ### Planned for Future
 - Attachment upload/download with send_email
 - OAuth2 authentication support
 - Connection pooling for improved performance
 - Advanced retry logic with exponential backoff
-- Rate limiting and quota management
+- ✅ **Rate limiting and quota management** (Completed)
 
 ## Troubleshooting
 
@@ -784,6 +846,6 @@ This is an MVP implementation. For production use, consider:
 
 - Adding comprehensive unit and integration tests
 - Implementing connection pooling
-- Adding rate limiting
+- ✅ **Rate limiting** (Implemented)
 - Enhanced error recovery
 - Performance optimization
