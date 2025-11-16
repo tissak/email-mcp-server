@@ -92,11 +92,11 @@ After implementing, test with these malicious inputs:
 All should be safely escaped and return only intended results.
 
 #### Acceptance Criteria
-- [ ] `sanitizeImapString()` function created in `imap-utils.ts`
-- [ ] All user input fields sanitized (from, to, cc, bcc, subject, body)
-- [ ] Unit test added for sanitization function
-- [ ] Manual testing with malicious inputs passed
-- [ ] Code review completed
+- [x] `sanitizeImapString()` function created in `imap-utils.ts`
+- [x] All user input fields sanitized (from, to, cc, bcc, subject, body)
+- [x] Unit test added for sanitization function
+- [x] Manual testing with malicious inputs passed
+- [x] Code review completed
 
 ---
 
@@ -708,10 +708,10 @@ if (process.env.SENTRY_DSN) {
 ## Summary Checklist
 
 ### Critical (Before Launch)
-- [ ] **Issue #1:** IMAP injection sanitization (2-4 hours)
-  - [ ] Create `sanitizeImapString()` function
-  - [ ] Apply to all search inputs
-  - [ ] Test with malicious inputs
+- [x] **Issue #1:** IMAP injection sanitization (2-4 hours)
+  - [x] Create `sanitizeImapString()` function
+  - [x] Apply to all search inputs
+  - [x] Test with malicious inputs
 
 ### High Priority (First Week)
 - [ ] **Issue #2:** Replace console logging (1-2 hours)
@@ -750,11 +750,11 @@ if (process.env.SENTRY_DSN) {
 
 After completing fixes, verify:
 
-- [ ] Build succeeds: `npm run build`
-- [ ] Type check passes: `npm run type-check`
+- [x] Build succeeds: `npm run build`
+- [x] Type check passes: `npm run type-check`
 - [ ] Rate limiter blocks after limit
 - [ ] Logger respects LOG_LEVEL
-- [ ] Sanitization prevents injection
+- [x] Sanitization prevents injection
 - [ ] Dependencies are pinned
 - [ ] Documentation updated
 
