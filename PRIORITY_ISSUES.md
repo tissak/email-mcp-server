@@ -276,10 +276,10 @@ echo "save-exact=true" > .npmrc
 ```
 
 #### Acceptance Criteria
-- [ ] All dependencies use specific version numbers (no `latest`, `^`, `~`)
-- [ ] `package-lock.json` updated
-- [ ] Fresh `npm install` produces identical versions
-- [ ] Build succeeds with pinned versions
+- [x] All dependencies use specific version numbers (no `latest`, `^`, `~`)
+- [x] `package-lock.json` updated
+- [x] Fresh `npm install` produces identical versions
+- [x] Build succeeds with pinned versions
 
 ---
 
@@ -719,9 +719,9 @@ if (process.env.SENTRY_DSN) {
   - [x] Replace all console.error calls
   - [x] Test log levels
   
-- [ ] **Issue #3:** Pin dependency versions (15 min)
-  - [ ] Update package.json
-  - [ ] Test fresh install
+- [x] **Issue #3:** Pin dependency versions (15 min)
+  - [x] Update package.json
+  - [x] Test fresh install
   
 - [ ] **Issue #4:** Add rate limiting (2-3 hours)
   - [ ] Create RateLimiter class
