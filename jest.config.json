@@ -17,5 +17,6 @@
   },
   "extensionsToTreatAsEsm": [".ts"],
   "moduleFileExtensions": ["ts", "tsx", "js", "jsx", "json"],
-  "modulePathIgnorePatterns": ["<rootDir>/dist/"]
+  "modulePathIgnorePatterns": ["<rootDir>/dist/"],
+  "watchPlugins": []
 }

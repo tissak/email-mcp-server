@@ -6,8 +6,14 @@ import { parseEmail } from '../utils/email-parser.js'
 import { logger } from '../../logger.js'
 
 /**
- * Parse and validate a date string in YYYY-MM-DD format
- * Returns date in IMAP format (DD-Mon-YYYY)
+ * Checks if a year is a leap year
+ */
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0)
+}
+
+/**
+ * Formats a date string from YYYY-MM-DD to IMAP-compatible format (DD-Mon-YYYY).
  * Uses UTC to avoid timezone-related date shifts
  */
 function formatDateForImap(dateString: string): string | null {
@@ -25,6 +31,26 @@ function formatDateForImap(dateString: string): string | null {
 
     // Validate month and day ranges
     if (month < 0 || month > 11 || day < 1 || day > 31) {
+      return null
+    }
+
+    // Validate day against month (accounting for different month lengths)
+    const daysInMonth = [
+      31, // Jan
+      (isLeapYear(year) ? 29 : 28), // Feb
+      31, // Mar
+      30, // Apr
+      31, // May
+      30, // Jun
+      31, // Jul
+      31, // Aug
+      30, // Sep
+      31, // Oct
+      30, // Nov
+      31  // Dec
+    ]
+    
+    if (day > daysInMonth[month]) {
       return null
     }
 
