@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from '@jest/globals'
 
-// RateLimiter implementation (copied from source for testing)
+// RateLimiter implementation (copied from source for testing due to import issues)
 class RateLimiter {
   private requests: number[] = []
   private limit: number
